@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Tableau de bord de gestion scolaire - Étudiants, Cours, Sessions et Présences">
+    <title>SchoolManager — Gestion Scolaire</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">🎓</span>
+                <span class="logo-text">SchoolManager</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="students" id="nav-students">
+                <span class="nav-icon">👨‍🎓</span>
+                <span class="nav-label">Étudiants</span>
+            </a>
+            <a href="#" class="nav-item" data-section="courses" id="nav-courses">
+                <span class="nav-icon">📚</span>
+                <span class="nav-label">Cours</span>
+            </a>
+            <a href="#" class="nav-item" data-section="sessions" id="nav-sessions">
+                <span class="nav-icon">🗓️</span>
+                <span class="nav-label">Sessions</span>
+            </a>
+            <a href="#" class="nav-item" data-section="attendances" id="nav-attendances">
+                <span class="nav-icon">✅</span>
+                <span class="nav-label">Présences</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="api-status" id="api-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Connexion...</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Top Bar -->
+        <header class="topbar">
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+            <h1 class="page-title" id="page-title">Étudiants</h1>
+            <div class="topbar-actions">
+                <button class="btn btn-primary btn-add" id="btn-add">
+                    <span>+</span> Ajouter
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid" id="stats-grid">
+            <div class="stat-card" id="stat-students">
+                <div class="stat-icon">👨‍🎓</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-students-count">0</span>
+                    <span class="stat-label">Étudiants</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-courses">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-courses-count">0</span>
+                    <span class="stat-label">Cours</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-sessions">
+                <div class="stat-icon">🗓️</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-sessions-count">0</span>
+                    <span class="stat-label">Sessions</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-attendances">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-attendances-count">0</span>
+                    <span class="stat-label">Présences</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <section class="table-section">
+            <div class="table-header">
+                <h2 class="table-title" id="table-title">Liste des Étudiants</h2>
+                <div class="search-box">
+                    <input type="text" class="search-input" id="search-input" placeholder="Rechercher...">
+                </div>
+            </div>
+            <div class="table-container" id="table-container">
+                <table class="data-table" id="data-table">
+                    <thead id="table-head"></thead>
+                    <tbody id="table-body"></tbody>
+                </table>
+                <div class="empty-state" id="empty-state" style="display:none;">
+                    <span class="empty-icon">📭</span>
+                    <p>Aucune donnée trouvée</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Ajouter</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <form class="modal-form" id="modal-form">
+                <div class="form-fields" id="form-fields"></div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" id="btn-cancel">Annuler</button>
+                    <button type="submit" class="btn btn-primary" id="btn-submit">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="delete-overlay">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirmer la suppression</h3>
+                <button class="modal-close" id="delete-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="delete-message" id="delete-message">Êtes-vous sûr de vouloir supprimer cet élément ?</p>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="delete-cancel">Annuler</button>
+                <button class="btn btn-danger" id="delete-confirm">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

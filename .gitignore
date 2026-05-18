@@ -1,0 +1,67 @@
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# ===========================
+# Environnement virtuel
+# ===========================
+.venv/
+venv/
+env/
+ENV/
+
+# ===========================
+# Base de données SQLite
+# ===========================
+instance/
+*.db
+*.sqlite3
+
+# ===========================
+# Variables d'environnement
+# ===========================
+.env
+.env.local
+.env.production
+
+# ===========================
+# IDE / Éditeurs
+# ===========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# ===========================
+# OS
+# ===========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===========================
+# Distribution / Build
+# ===========================
+dist/
+build/
+*.egg-info/
+*.egg
+
+# ===========================
+# Logs
+# ===========================
+*.log
+
+# ===========================
+# Tests / Coverage
+# ===========================
+.coverage
+htmlcov/
+.pytest_cache/

@@ -1,8 +1,8 @@
-# pip install flask Flask-SQLAlchemy
+# pip install flask Flask-SQLAlchemy flask-cors
 
-from flask import Flask, request, jsonify
+from flask import Flask, jsonify
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from flask_cors import CORS
 
 app = Flask(__name__)
 
@@ -12,6 +12,14 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
 
+# Activation du CORS pour toutes les routes
+CORS(app)
+
+
+# ============================================================
+# Modèles de données
+# ============================================================
+
 class Student(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     first_name = db.Column(db.String(50), nullable=False)
@@ -19,10 +27,34 @@ class Student(db.Model):
     email = db.Column(db.String(100), unique=True, nullable=False)
     registration_number = db.Column(db.String(20), unique=True, nullable=False)
 
+    # Relation : un étudiant a plusieurs présences
+    attendances = db.relationship('Attendance', backref='student', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "first_name": self.first_name,
+            "last_name": self.last_name,
+            "email": self.email,
+            "registration_number": self.registration_number
+        }
+
+
 class Course(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(100), nullable=False)
     description = db.Column(db.Text)
+
+    # Relation : un cours a plusieurs sessions
+    sessions = db.relationship('Session', backref='course', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description
+        }
+
 
 class Session(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -31,66 +63,55 @@ class Session(db.Model):
     end_time = db.Column(db.DateTime, nullable=False)
     room = db.Column(db.String(50))
 
+    # Relation : une session a plusieurs présences
+    attendances = db.relationship('Attendance', backref='session', lazy=True, cascade='all, delete-orphan')
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "course_id": self.course_id,
+            "course_name": self.course.name if self.course else None,
+            "start_time": self.start_time.isoformat() if self.start_time else None,
+            "end_time": self.end_time.isoformat() if self.end_time else None,
+            "room": self.room
+        }
+
+
 class Attendance(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     student_id = db.Column(db.Integer, db.ForeignKey('student.id'), nullable=False)
     session_id = db.Column(db.Integer, db.ForeignKey('session.id'), nullable=False)
-    status = db.Column(db.Boolean, default=False) 
+    status = db.Column(db.Boolean, default=False)
 
-
-# Route d'accueil - liste tous les étudiants
-@app.route('/')
-def get_students():
-    students = Student.query.all()
-    result = []
-    for s in students:
-        result.append({
-            "id": s.id,
-            "first_name": s.first_name,
-            "last_name": s.last_name,
-            "email": s.email,
-            "registration_number": s.registration_number
-        })
-    return jsonify(result)
-
-
-# Route pour ajouter un étudiant
-@app.route('/add', methods=['POST'])
-def add_student():
-    data = request.get_json()
-
-    # Vérifier que les champs requis sont présents
-    required = ['first_name', 'last_name', 'email', 'registration_number']
-    for field in required:
-        if field not in data:
-            return jsonify({"error": f"Le champ '{field}' est requis"}), 400
-
-    # Vérifier les doublons
-    if Student.query.filter_by(email=data['email']).first():
-        return jsonify({"error": "Cet email existe déjà"}), 409
-    if Student.query.filter_by(registration_number=data['registration_number']).first():
-        return jsonify({"error": "Ce numéro d'inscription existe déjà"}), 409
-
-    etudiant = Student(
-        first_name=data['first_name'],
-        last_name=data['last_name'],
-        email=data['email'],
-        registration_number=data['registration_number']
-    )
-    db.session.add(etudiant)
-    db.session.commit()
-
-    return jsonify({
-        "message": "Étudiant ajouté avec succès",
-        "student": {
-            "id": etudiant.id,
-            "first_name": etudiant.first_name,
-            "last_name": etudiant.last_name,
-            "email": etudiant.email,
-            "registration_number": etudiant.registration_number
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "student_id": self.student_id,
+            "student_name": f"{self.student.first_name} {self.student.last_name}" if self.student else None,
+            "session_id": self.session_id,
+            "status": self.status
         }
-    }), 201
 
+
+# ============================================================
+# Gestionnaires d'erreurs globaux (réponses JSON systématiques)
+# ============================================================
+
+@app.errorhandler(400)
+def bad_request(error):
+    return jsonify({"error": "Requête invalide"}), 400
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({"error": "Ressource non trouvée"}), 404
+
+@app.errorhandler(405)
+def method_not_allowed(error):
+    return jsonify({"error": "Méthode HTTP non autorisée"}), 405
+
+@app.errorhandler(500)
+def internal_error(error):
+    return jsonify({"error": "Erreur interne du serveur"}), 500
 
 
 if __name__ == '__main__':
